@@ -1,0 +1,70 @@
+.revision-case main { width:100%; max-width:none; }
+.case-shell { width:min(100%,1400px); margin-inline:auto; padding-inline:clamp(1.25rem,4vw,4rem); }
+.case-intro { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(2rem,6vw,6rem); padding-block:clamp(2.5rem,6vw,6rem); align-items:end; }
+.case-back,.case-kicker { color:var(--muted); font-size:.875rem; }
+.case-back { display:inline-flex; align-items:center; min-height:2.75rem; margin-bottom:1.75rem; border-bottom:1px solid var(--line); }
+.case-kicker { margin:0 0 1rem; letter-spacing:.07em; text-transform:uppercase; }
+.case-intro h1 { font-size:clamp(2.75rem,5.2vw,5.5rem); line-height:1.05; max-width:16ch; margin:0; overflow-wrap:break-word; }
+.case-intro-copy p { color:#d1d1cc; line-height:1.7; margin:0 0 1.75rem; font-size:clamp(1rem,1.3vw,1.125rem); max-width:40rem; }
+.case-intro-links { display:flex; flex-wrap:wrap; gap:1rem 1.5rem; align-items:center; }
+.case-intro-links a { min-height:2.75rem; display:inline-flex; align-items:center; border-bottom:1px solid var(--blue); font-size:.9375rem; }
+.case-chapters { position:sticky; top:0; z-index:20; background:rgba(11,11,13,.97); border-block:1px solid var(--line); }
+.case-chapters .case-shell { display:flex; gap:1rem 2rem; align-items:center; flex-wrap:wrap; }
+.case-chapters a { display:inline-flex; align-items:center; min-height:3.75rem; font-size:.875rem; color:var(--muted); border-bottom:2px solid transparent; }
+.case-chapters a:hover,.case-chapters a[aria-current="location"] { color:var(--paper); border-color:var(--blue); }
+.case-motion-toggle { margin-left:auto; min-height:2.75rem; padding:.5rem .8rem; background:transparent; color:var(--paper); border:1px solid var(--line); border-radius:3px; cursor:pointer; font-size:.875rem; }
+.case-motion-toggle[hidden] { display:none; }
+.case-gallery { max-width:1400px; margin-inline:auto; background:var(--case-surface,#fff); }
+.case-module { display:block; margin:0; width:100%; scroll-margin-top:5rem; }
+.case-module>a { display:block; width:100%; }
+.case-module img { display:block; width:100%; height:auto; }
+.case-module--motion picture { display:block; width:100%; height:100%; }
+.case-module--motion img { width:100%; height:100%; object-fit:contain; }
+.case-module--motion { aspect-ratio:var(--motion-ratio); }
+.case-module>a:focus-visible { position:relative; outline:3px solid #8dafff; outline-offset:-4px; z-index:1; }
+.case-credits { padding-block:clamp(3.5rem,7vw,7rem); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.5rem 5rem; border-top:1px solid var(--line); }
+.case-credits h2,.case-next h2 { font-size:clamp(2rem,3.5vw,3.5rem); line-height:1.1; }
+.case-credit-list { margin:0; display:grid; gap:1.5rem; }
+.case-credit-list dt { color:var(--muted); font-size:.875rem; }
+.case-credit-list dd { margin:.4rem 0 0; font-size:1rem; }
+.case-credit-links { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin-top:2rem; }
+.case-credit-links a { display:inline-flex; align-items:center; min-height:2.75rem; border-bottom:1px solid var(--line); }
+.case-next { border-top:1px solid var(--line); padding-block:clamp(3.5rem,7vw,7rem); }
+.case-next-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.5rem,4vw,4rem); margin-top:2.5rem; }
+.case-next-card { display:block; min-width:0; }
+.case-next-card img { display:block; width:100%; height:auto; aspect-ratio:1.45; object-fit:contain; background:#151517; }
+.case-next-card h3 { margin-top:1.25rem; font-size:clamp(1.4rem,2.1vw,2rem); }
+.case-next-card p { margin:.5rem 0 0; color:var(--muted); font-size:.9375rem; }
+.case-contact { background:var(--blue); padding-block:clamp(3.5rem,7vw,7rem); }
+.case-contact h2 { font-size:clamp(2.75rem,6vw,6rem); line-height:1.05; }
+.case-contact .case-shell { display:flex; justify-content:space-between; gap:2.5rem; align-items:center; }
+.case-contact .primary-action { background:var(--paper); color:var(--ink); white-space:nowrap; }
+.case-footer { padding-block:2rem; display:flex; justify-content:space-between; gap:1rem 2rem; align-items:center; flex-wrap:wrap; }
+.case-footer p { margin:0; font-size:.875rem; color:var(--muted); }
+.case-footer nav { flex-wrap:wrap; }
+.case-footer nav a,.revision-case .site-header nav a { font-size:.875rem; }
+.case-lightbox { width:min(96vw,1800px); max-width:none; max-height:94svh; background:var(--ink); color:var(--paper); border:1px solid var(--line); padding:1rem; }
+.case-lightbox::backdrop { background:rgba(0,0,0,.9); }
+.case-lightbox-toolbar { display:flex; justify-content:space-between; gap:1rem; align-items:center; margin-bottom:1rem; }
+.case-lightbox-toolbar p { margin:0; font-size:.9375rem; }
+.case-lightbox-toolbar button { border:1px solid var(--line); background:transparent; color:inherit; padding:.65rem 1rem; cursor:pointer; min-height:2.75rem; }
+.case-lightbox>img { display:block; width:100%; height:auto; max-height:76svh; object-fit:contain; }
+.case-lightbox>a { display:inline-flex; align-items:center; min-height:2.75rem; font-size:.9375rem; border-bottom:1px solid var(--line); margin-top:.5rem; }
+.case-dialog-open { overflow:hidden; }
+@media(max-width:760px) {
+  .case-intro { grid-template-columns:minmax(0,1fr); gap:1.5rem; padding-block:1.5rem 2.5rem; }
+  .case-back { margin-bottom:1.25rem; }
+  .case-intro h1 { font-size:clamp(2.5rem,10vw,4rem); max-width:16ch; }
+  .case-intro-copy p { margin-bottom:1rem; }
+  .case-chapters .case-shell { column-gap:1.25rem; row-gap:0; padding-block:.4rem; }
+  .case-chapters a { min-height:2.75rem; }
+  .case-motion-toggle { margin-left:0; margin-block:.25rem; }
+  .case-module { scroll-margin-top:8.5rem; }
+  .case-credits { grid-template-columns:minmax(0,1fr); gap:2rem; }
+  .case-next-grid { grid-template-columns:minmax(0,1fr); gap:2.5rem; }
+  .case-contact .case-shell { flex-direction:column; align-items:flex-start; }
+  .case-footer { align-items:flex-start; flex-direction:column; }
+  .case-footer nav { gap:.5rem 1.25rem; }
+  .case-lightbox { padding:.75rem; width:calc(100vw - 1rem); }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .revision-case * { animation:none!important; transition:none!important; } }

@@ -1,0 +1,4 @@
+/* Current project artwork, framed by the portfolio's shared layout. */
+.project-card-preview img { object-fit:contain; background:#111; }
+.union-case-preview img { object-fit:contain; }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }

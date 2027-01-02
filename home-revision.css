@@ -2,3 +2,7 @@
 .project-card-preview img { object-fit:contain; background:#111; }
 .union-case-preview img { object-fit:contain; }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+/* Full artwork for the three 2.0 covers. */
+.project-visual.cover-v2 { min-height: 0; height: auto; aspect-ratio: 1616 / 1078; }
+.project-visual.cover-v2 img { display: block; width: 100%; height: auto; }

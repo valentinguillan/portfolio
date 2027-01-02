@@ -36,6 +36,7 @@ footer .vg-home{color:inherit}
 @media(max-width:385px){.vg-locale{font-size:13px}header a.vg-home{font-size:15px;gap:7px}}
 @media print{.vg-locale,.vg-home{display:none}}
 .download{font-size:16px}.player{min-width:0}.brand i{font-style:normal}@media(max-width:680px){.meta{overflow-wrap:anywhere}}
+.download[aria-busy=true]{cursor:progress;opacity:.8}.note{margin:.75rem 0}.note a{display:inline-block;min-height:30px;padding-block:5px}
 </style></head><body><div class="shell">
 <header><a class="brand vg-home" href="../../" aria-label="Portfólio de Valentín Guillán"><i>VG</i> RASGO</a><div class="headsub">Transições &nbsp; / &nbsp; 06 de 16</div><a class="vg-locale" lang="en-US" hreflang="en-US" href="../../tools/bloom/">English <span aria-hidden="true">↗</span></a></header>
 <main>
@@ -58,7 +59,7 @@ footer .vg-home{color:inherit}
 <script src="../../assets/vg-samples/bloom-frames.js"></script>
 <script>
 const $=s=>document.getElementById(s),texts={
-pt:{over:'Transição gratuita para vídeo',lead:'De LUZ a MAR em 24 quadros. Arraste o controle para descobrir onde o vídeo muda.',desc:'Teste a transição Bloom no seu editor. A amostra traz as duas versões com transparência e duas texturas do TRAMA, Ridge e Dust.',get:'Baixar amostra grátis',texture:'2 texturas',viewer:'Prévia interativa',film:'Transição entre dois cartazes de Jericoacoara, do sol para o mar.',seek:'Escolher quadro',cut:'Ir ao corte · 12',play:'▶ Reproduzir',stop:'Ⅱ Pausar',show:'Com Bloom',hide:'Sem Bloom',how:'Como encaixar a transição',s1:'Escolha o formato',p1:'Extraia o ZIP e escolha o MOV horizontal ou vertical. Use um editor compatível com QuickTime Animation e canal alfa direto.',s2:'Cubra o corte',p2:'Junte dois clipes em uma linha do tempo de 30 fps. Na faixa de cima, inicie o MOV 12 quadros antes do corte. Ele termina 12 quadros depois.',s3:'Se o MOV não abrir',p3:'Importe os 24 PNGs verticais como uma sequência de imagens a 30 fps. Use a mesma posição. A sequência dura 0,80 segundo.',full:'RASGO • Versão completa',headline:'Quer usar as cores da sua marca?',body:'Escolha entre 16 transições e ajuste a paleta, o tempo e o formato no editor offline. A versão completa inclui 32 MOVs transparentes.',buy:'Ver RASGO · US$29',license:'Licença da amostra para um criador. Use em projetos pessoais e comerciais finalizados. Não revenda nem redistribua os arquivos avulsos. A amostra inclui os arquivos prontos. Os editores fazem parte das versões completas.',ok:'Confira os downloads do navegador. Depois de extrair, abra START-HERE.txt.'}};
+pt:{over:'Transição gratuita para vídeo',lead:'De LUZ a MAR em 24 quadros. Arraste o controle para descobrir onde o vídeo muda.',desc:'Teste a transição Bloom no seu editor. A amostra traz as duas versões com transparência e duas texturas do TRAMA, Ridge e Dust.',get:'Baixar amostra grátis',texture:'2 texturas',viewer:'Prévia interativa',film:'Transição entre dois cartazes de Jericoacoara, do sol para o mar.',seek:'Escolher quadro',cut:'Ir ao corte · 12',play:'▶ Reproduzir',stop:'Ⅱ Pausar',show:'Com Bloom',hide:'Sem Bloom',how:'Como encaixar a transição',s1:'Escolha o formato',p1:'Extraia o ZIP e escolha o MOV horizontal ou vertical. Use um editor compatível com QuickTime Animation e canal alfa direto.',s2:'Cubra o corte',p2:'Junte dois clipes em uma linha do tempo de 30 fps. Na faixa de cima, inicie o MOV 12 quadros antes do corte. Ele termina 12 quadros depois.',s3:'Se o MOV não abrir',p3:'Importe os 24 PNGs verticais como uma sequência de imagens a 30 fps. Use a mesma posição. A sequência dura 0,80 segundo.',full:'RASGO • Versão completa',headline:'Quer usar as cores da sua marca?',body:'Escolha entre 16 transições e ajuste a paleta, o tempo e o formato no editor offline. A versão completa inclui 32 MOVs transparentes.',buy:'Ver RASGO · US$29',license:'Licença da amostra para um criador. Use em projetos pessoais e comerciais finalizados. Não revenda nem redistribua os arquivos avulsos. A amostra inclui os arquivos prontos. Os editores fazem parte das versões completas.'}};
 
 const pngs=(typeof frames!=='undefined'?frames:[]).map(s=>{let f=new Image();f.src='data:image/png;base64,'+s;return f});let text=texts.pt,playing=false,slow=false,bypass=false,at=-1,start=0,raf,cycle=0;
 function draw(n){n=Math.max(0,Math.min(23,n));if(n===at)return;at=n;$('day').hidden=n>=12;$('sea').hidden=n<12;if(pngs[n])$('fx').src=pngs[n].src;$('counter').textContent=String(n).padStart(2,'0')+' / 23';$('seek').value=n}
@@ -67,7 +68,59 @@ function lang(l){text=texts[l];document.documentElement.lang='pt-BR';for(const i
 function play(){cancelAnimationFrame(raf);playing=true;const frame=(slow?4:1)*1000/30,duration=24*frame;start=performance.now()-(at>=23||at<=0?0:760+at*frame);cycle=duration+1870;labels();function step(time){if(!playing)return;const p=Math.max(0,time-start)%cycle;draw(Math.floor((p-760)/frame));raf=requestAnimationFrame(step)}raf=requestAnimationFrame(step)}
 function stop(){playing=false;cancelAnimationFrame(raf);labels()}
 $('seek').oninput=e=>{stop();draw(+e.target.value)};$('cut').onclick=()=>{stop();draw(12)};$('slow').onclick=()=>{slow=!slow;if(playing)play();else labels()};$('bypass').onclick=()=>{bypass=!bypass;labels()};$('play').onclick=()=>playing?stop():play();
-$('download').onclick=()=>{$('note').textContent=text.ok};
+// Keep the ordinary ZIP link available even if the browser cannot save a blob.
+const archiveLink = $('download');
+const feedback = $('note');
+const messages = {
+  "busy": "Verificando a amostra…",
+  "ready": "ZIP verificado. Se a transferência não começar, use o link direto.",
+  "error": "Não foi possível verificar o ZIP neste navegador. Tente o link direto.",
+  "direct": "Baixar ZIP diretamente",
+  "invalid": "O arquivo recebido não corresponde à amostra. Atualize a página e tente novamente."
+};
+function offerDirect(message) {
+  const direct = document.createElement('a');
+  direct.href = archiveLink.href;
+  direct.download = archiveLink.download;
+  direct.textContent = messages.direct;
+  feedback.replaceChildren(message + ' ', direct);
+}
+archiveLink.addEventListener('click', async (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      !window.fetch || !window.crypto || !window.crypto.subtle || !window.AbortController) return;
+  event.preventDefault();
+  if (archiveLink.getAttribute('aria-busy') === 'true') return;
+  archiveLink.setAttribute('aria-busy', 'true');
+  feedback.textContent = messages.busy;
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(archiveLink.href, { signal: controller.signal, credentials: 'omit' });
+    if (!response.ok) throw new Error('ZIP ' + response.status);
+    const bytes = await response.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const hex = Array.from(hash, n => n.toString(16).padStart(2, '0')).join('');
+    if (hex !== 'e8d0f46299965fadd3746875eae2cbb1e4585c56237db108a2ad21c622332451') {
+      feedback.textContent = messages.invalid;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([bytes], {type: 'application/zip'}));
+    const save = document.createElement('a');
+    save.href = url;
+    save.download = archiveLink.download;
+    save.hidden = true;
+    document.body.append(save);
+    offerDirect(messages.ready);
+    save.click();
+    save.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    offerDirect(messages.error);
+  } finally {
+    clearTimeout(deadline);
+    archiveLink.removeAttribute('aria-busy');
+  }
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});lang('pt');draw(0);if(!pngs.length){document.querySelector(".player").hidden=true;$("note").textContent="A prévia não carregou. Recarregue a página ou baixe a amostra."}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 
 function updatePlacement(){

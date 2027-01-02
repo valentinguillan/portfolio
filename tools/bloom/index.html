@@ -36,6 +36,7 @@ footer .vg-home{color:inherit}
 @media(max-width:385px){.vg-locale{font-size:13px}header a.vg-home{font-size:15px;gap:7px}}
 @media print{.vg-locale,.vg-home{display:none}}
 .download{font-size:16px}.player{min-width:0}.brand i{font-style:normal}@media(max-width:680px){.meta{overflow-wrap:anywhere}}
+.download[aria-busy=true]{cursor:progress;opacity:.8}.note{margin:.75rem 0}.note a{display:inline-block;min-height:30px;padding-block:5px}
 </style></head><body><div class="shell">
 <header><a class="brand vg-home" href="../../" aria-label="Valentín Guillán’s portfolio"><i>VG</i> RASGO</a><div class="headsub">Motion graphics &nbsp; / &nbsp; 06 of 16</div><a class="vg-locale" lang="pt-BR" hreflang="pt-BR" href="../../recursos/bloom/">Português <span aria-hidden="true">↗</span></a></header>
 <main>
@@ -57,7 +58,7 @@ footer .vg-home{color:inherit}
 <footer><span>© Valentín Guillán &nbsp; / &nbsp; Rasgo + Trama</span><a class="vg-home" href="../../" aria-label="Valentín Guillán’s portfolio">← Portfolio</a></footer></div>
 <script src="../../assets/vg-samples/bloom-frames.js"></script>
 <script>
-const $=s=>document.getElementById(s),texts={en:{"over":"Free video transition","lead":"From SUN to SEA in 24 frames. Drag the slider to see exactly where the shot changes.","desc":"Try Bloom in your editing software. Get transparent overlays for horizontal and vertical video, plus two TRAMA textures, Ridge and Dust.","get":"Download free sample","texture":"2 textures","viewer":"Interactive preview","film":"A flower-shaped wipe takes you from a sun poster to a wave poster inspired by Jericoacoara, Brazil.","seek":"Choose a frame","cut":"Jump to cut · 12","play":"▶ Play","stop":"Ⅱ Pause","show":"Show Bloom","hide":"Hide Bloom","how":"How to hide the cut","s1":"Choose your format","p1":"Unzip the sample and choose the horizontal or vertical MOV. Your editor needs to support QuickTime Animation with straight alpha.","s2":"Center the overlay","p2":"Place two shots back to back on a 30 fps timeline. On the track above, start Bloom 12 frames before the cut. It ends 12 frames after the cut.","s3":"Need a PNG sequence?","p3":"Import all 24 vertical PNGs as an image sequence at 30 fps. Line it up the same way. The full transition runs for 0.8 seconds.","full":"RASGO • Full version","headline":"Want to use your own colors?","body":"Customize the colors, timing, and format of 16 transitions in the offline editor. The full pack also includes 32 transparent MOV files.","buy":"Get RASGO · $29","license":"This sample is licensed to one creator for use in finished personal and commercial projects. You may not resell or redistribute the individual files. The offline editors are available in the full products.","ok":"Check your downloads. Unzip the folder and open START-HERE.txt."}};
+const $=s=>document.getElementById(s),texts={en:{"over":"Free video transition","lead":"From SUN to SEA in 24 frames. Drag the slider to see exactly where the shot changes.","desc":"Try Bloom in your editing software. Get transparent overlays for horizontal and vertical video, plus two TRAMA textures, Ridge and Dust.","get":"Download free sample","texture":"2 textures","viewer":"Interactive preview","film":"A flower-shaped wipe takes you from a sun poster to a wave poster inspired by Jericoacoara, Brazil.","seek":"Choose a frame","cut":"Jump to cut · 12","play":"▶ Play","stop":"Ⅱ Pause","show":"Show Bloom","hide":"Hide Bloom","how":"How to hide the cut","s1":"Choose your format","p1":"Unzip the sample and choose the horizontal or vertical MOV. Your editor needs to support QuickTime Animation with straight alpha.","s2":"Center the overlay","p2":"Place two shots back to back on a 30 fps timeline. On the track above, start Bloom 12 frames before the cut. It ends 12 frames after the cut.","s3":"Need a PNG sequence?","p3":"Import all 24 vertical PNGs as an image sequence at 30 fps. Line it up the same way. The full transition runs for 0.8 seconds.","full":"RASGO • Full version","headline":"Want to use your own colors?","body":"Customize the colors, timing, and format of 16 transitions in the offline editor. The full pack also includes 32 transparent MOV files.","buy":"Get RASGO · $29","license":"This sample is licensed to one creator for use in finished personal and commercial projects. You may not resell or redistribute the individual files. The offline editors are available in the full products."}};
 
 const pngs=(typeof frames!=='undefined'?frames:[]).map(s=>{let f=new Image();f.src='data:image/png;base64,'+s;return f});let text=texts.en,playing=false,slow=false,bypass=false,at=-1,start=0,raf,cycle=0;
 function draw(n){n=Math.max(0,Math.min(23,n));if(n===at)return;at=n;$('day').hidden=n>=12;$('sea').hidden=n<12;if(pngs[n])$('fx').src=pngs[n].src;$('counter').textContent=String(n).padStart(2,'0')+' / 23';$('seek').value=n}
@@ -66,7 +67,59 @@ function lang(l){text=texts[l];document.documentElement.lang='en-US';for(const i
 function play(){cancelAnimationFrame(raf);playing=true;const frame=(slow?4:1)*1000/30,duration=24*frame;start=performance.now()-(at>=23||at<=0?0:760+at*frame);cycle=duration+1870;labels();function step(time){if(!playing)return;const p=Math.max(0,time-start)%cycle;draw(Math.floor((p-760)/frame));raf=requestAnimationFrame(step)}raf=requestAnimationFrame(step)}
 function stop(){playing=false;cancelAnimationFrame(raf);labels()}
 $('seek').oninput=e=>{stop();draw(+e.target.value)};$('cut').onclick=()=>{stop();draw(12)};$('slow').onclick=()=>{slow=!slow;if(playing)play();else labels()};$('bypass').onclick=()=>{bypass=!bypass;labels()};$('play').onclick=()=>playing?stop():play();
-$('download').onclick=()=>{$('note').textContent=text.ok};
+// Keep the ordinary ZIP link available even if the browser cannot save a blob.
+const archiveLink = $('download');
+const feedback = $('note');
+const messages = {
+  "busy": "Checking the sample…",
+  "ready": "ZIP verified. If the download doesn’t start, use the direct link.",
+  "error": "This browser couldn’t verify the ZIP. Try the direct link.",
+  "direct": "Download ZIP directly",
+  "invalid": "The file doesn’t match the sample. Refresh this page and try again."
+};
+function offerDirect(message) {
+  const direct = document.createElement('a');
+  direct.href = archiveLink.href;
+  direct.download = archiveLink.download;
+  direct.textContent = messages.direct;
+  feedback.replaceChildren(message + ' ', direct);
+}
+archiveLink.addEventListener('click', async (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      !window.fetch || !window.crypto || !window.crypto.subtle || !window.AbortController) return;
+  event.preventDefault();
+  if (archiveLink.getAttribute('aria-busy') === 'true') return;
+  archiveLink.setAttribute('aria-busy', 'true');
+  feedback.textContent = messages.busy;
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(archiveLink.href, { signal: controller.signal, credentials: 'omit' });
+    if (!response.ok) throw new Error('ZIP ' + response.status);
+    const bytes = await response.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const hex = Array.from(hash, n => n.toString(16).padStart(2, '0')).join('');
+    if (hex !== '4b7f31891a6382b18ff3e7f39dd0cadb964ef7a3554a113524827913a30df994') {
+      feedback.textContent = messages.invalid;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([bytes], {type: 'application/zip'}));
+    const save = document.createElement('a');
+    save.href = url;
+    save.download = archiveLink.download;
+    save.hidden = true;
+    document.body.append(save);
+    offerDirect(messages.ready);
+    save.click();
+    save.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    offerDirect(messages.error);
+  } finally {
+    clearTimeout(deadline);
+    archiveLink.removeAttribute('aria-busy');
+  }
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});lang('en');draw(0);if(!pngs.length){document.querySelector(".player").hidden=true;$("note").textContent="Preview unavailable. Reload the page or download the sample."}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 
 function updatePlacement(){
